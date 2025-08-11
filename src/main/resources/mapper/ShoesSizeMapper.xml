@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xys.mapper.ShoesSizeMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="ShoesSizeResultMap" type="com.xys.pojo.ShoesSize">
+        <id column="size_id" property="sizeId" jdbcType="INTEGER"/>
+        <result column="size" property="size" jdbcType="INTEGER"/>
+        <result column="size_disabled" property="sizeDisabled" jdbcType="INTEGER"/>
+        <result column="size_remark" property="sizeRemark" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 查询所有鞋码 -->
+    <select id="selectAll" resultMap="ShoesSizeResultMap">
+        SELECT size_id, size, size_disabled, size_remark
+        FROM shoes_size
+        ORDER BY size_id
+    </select>
+
+    <!-- 根据主键查询鞋码 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="ShoesSizeResultMap">
+        SELECT size_id, size, size_disabled, size_remark
+        FROM shoes_size
+        WHERE size_id = #{sizeId}
+    </select>
+
+    <!-- 插入鞋码 -->
+    <insert id="insert" parameterType="com.xys.pojo.ShoesSize" useGeneratedKeys="true" keyProperty="sizeId">
+        INSERT INTO shoes_size (size, size_disabled, size_remark)
+        VALUES (#{size}, #{sizeDisabled}, #{sizeRemark})
+    </insert>
+
+    <!-- 根据主键删除鞋码 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE
+        FROM shoes_size
+        WHERE size_id = #{sizeId}
+    </delete>
+
+    <!-- 根据主键更新鞋码 -->
+    <update id="updateByPrimaryKey" parameterType="com.xys.pojo.ShoesSize">
+        UPDATE shoes_size
+        SET size          = #{size},
+            size_disabled = #{sizeDisabled},
+            size_remark   = #{sizeRemark}
+        WHERE size_id = #{sizeId}
+    </update>
+
+    <!-- 动态更新鞋码信息 -->
+    <update id="updateByPrimaryKeySelective" parameterType="com.xys.pojo.ShoesSize">
+        UPDATE shoes_size
+        <set>
+            <if test="size != null">
+                size = #{size},
+            </if>
+            <if test="sizeDisabled != null">
+                size_disabled = #{sizeDisabled},
+            </if>
+            <if test="sizeRemark != null">
+                size_remark = #{sizeRemark},
+            </if>
+        </set>
+        WHERE size_id = #{sizeId}
+    </update>
+
+</mapper>

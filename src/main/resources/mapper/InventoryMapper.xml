@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xys.mapper.InventoryMapper">
+
+    <!-- 库存结果映射 -->
+    <resultMap id="InventoryResultMap" type="com.xys.pojo.Inventory">
+        <result column="shoe_id" property="shoeId" jdbcType="INTEGER"/>
+        <result column="size_id" property="sizeId" jdbcType="INTEGER"/>
+        <result column="inventory_number" property="inventoryNumber" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- 带关联查询的库存结果映射 -->
+    <resultMap id="InventoryWithDetailsResultMap" type="com.xys.pojo.Inventory">
+        <result column="shoe_id" property="shoeId" jdbcType="INTEGER"/>
+        <result column="size_id" property="sizeId" jdbcType="INTEGER"/>
+        <result column="inventory_number" property="inventoryNumber" jdbcType="INTEGER"/>
+
+        <!-- 关联鞋子信息 -->
+        <association property="shoe" javaType="com.xys.pojo.Shoe">
+            <id column="shoe_id" property="shoeId"/>
+            <result column="shoe_name" property="name"/>
+            <result column="serial_number" property="serialNumber"/>
+            <result column="price" property="price"/>
+            <result column="discount_price" property="discountPrice"/>
+        </association>
+
+        <!-- 关联尺码信息 -->
+        <association property="shoesSize" javaType="com.xys.pojo.ShoesSize">
+            <id column="size_id" property="sizeId"/>
+            <result column="size" property="size"/>
+            <result column="size_remark" property="sizeRemark"/>
+        </association>
+    </resultMap>
+
+    <!-- 根据鞋子ID查询库存信息 -->
+    <select id="selectByShoeId" parameterType="java.lang.Integer" resultMap="InventoryWithDetailsResultMap">
+        SELECT i.shoe_id,
+               i.size_id,
+               i.inventory_number,
+               s.name as shoe_name,
+               s.serial_number,
+               s.price,
+               s.discount_price,
+               sz.size,
+               sz.size_remark
+        FROM inventory i
+                 LEFT JOIN shoe s ON i.shoe_id = s.shoe_id
+                 LEFT JOIN shoes_size sz ON i.size_id = sz.size_id
+        WHERE i.shoe_id = #{shoeId}
+        ORDER BY sz.size
+    </select>
+
+    <!-- 查询所有库存信息（带关联查询） -->
+    <select id="selectAllWithDetails" resultMap="InventoryWithDetailsResultMap">
+        SELECT i.shoe_id,
+               i.size_id,
+               i.inventory_number,
+               s.name as shoe_name,
+               s.serial_number,
+               s.price,
+               s.discount_price,
+               sz.size,
+               sz.size_remark
+        FROM inventory i
+                 LEFT JOIN shoe s ON i.shoe_id = s.shoe_id
+                 LEFT JOIN shoes_size sz ON i.size_id = sz.size_id
+        ORDER BY i.shoe_id, sz.size
+    </select>
+
+    <!-- 根据鞋子ID和尺码ID查询具体库存 -->
+    <select id="selectByShoeIdAndSizeId" resultMap="InventoryResultMap">
+        SELECT shoe_id, size_id, inventory_number
+        FROM inventory
+        WHERE shoe_id = #{shoeId}
+          AND size_id = #{sizeId}
+    </select>
+
+    <!-- 更新库存数量 -->
+    <update id="updateInventoryNumber" parameterType="com.xys.pojo.Inventory">
+        UPDATE inventory
+        SET inventory_number = #{inventoryNumber}
+        WHERE shoe_id = #{shoeId}
+          AND size_id = #{sizeId}
+    </update>
+
+    <!-- 插入库存记录 -->
+    <insert id="insert" parameterType="com.xys.pojo.Inventory">
+        INSERT INTO inventory (shoe_id, size_id, inventory_number)
+        VALUES (#{shoeId}, #{sizeId}, #{inventoryNumber})
+    </insert>
+
+    <!-- 删除库存记录 -->
+    <delete id="deleteByShoeIdAndSizeId">
+        DELETE
+        FROM inventory
+        WHERE shoe_id = #{shoeId}
+          AND size_id = #{sizeId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xys.mapper.ShoeMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="ShoeResultMap" type="com.xys.pojo.Shoe">
+        <id column="shoe_id" property="shoeId"/>
+        <result column="serial_number" property="serialNumber"/>
+        <result column="name" property="name"/>
+        <result column="price" property="price"/>
+        <result column="discount_price" property="discountPrice"/>
+        <result column="launch_date" property="launchDate"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="origin" property="origin"/>
+        <result column="description" property="description"/>
+        <result column="sales_volume" property="salesVolume"/>
+        <result column="points" property="points"/>
+        <result column="shoe_disabled" property="shoeDisabled"/>
+
+        <!-- 嵌套对象映射 -->
+        <association property="brand" javaType="com.xys.pojo.Brand">
+            <id column="brand_id" property="brandId"/>
+            <result column="brand_name" property="brandName"/>
+            <result column="brand_remark" property="brandRemark"/>
+            <result column="brand_disabled" property="brandDisabled"/>
+        </association>
+
+        <association property="shoesType" javaType="com.xys.pojo.ShoesType">
+            <id column="type_id" property="typeId"/>
+            <result column="type_name" property="typeName"/>
+            <result column="type_remark" property="typeRemark"/>
+            <result column="type_disabled" property="typeDisabled"/>
+        </association>
+
+        <association property="color" javaType="com.xys.pojo.Color">
+            <id column="color_id" property="colorId"/>
+            <result column="color_name" property="colorName"/>
+            <result column="color_remark" property="colorRemark"/>
+            <result column="color_disabled" property="colorDisabled"/>
+        </association>
+    </resultMap>
+
+    <!-- 基础联合查询SQL -->
+    <sql id="selectShoeWithAssociations">
+        SELECT s.*,
+               b.brand_id,
+               b.brand_name,
+               b.brand_remark,
+               b.brand_disabled,
+               t.type_id,
+               t.type_name,
+               t.type_remark,
+               t.type_disabled,
+               c.color_id,
+               c.color_name,
+               c.color_remark,
+               c.color_disabled
+        FROM shoe s
+                 LEFT JOIN brand b ON s.brand_id = b.brand_id
+                 LEFT JOIN shoes_type t ON s.type_id = t.type_id
+                 LEFT JOIN color c ON s.color_id = c.color_id
+    </sql>
+
+    <!-- 查询所有鞋子 -->
+    <select id="selectAll" resultMap="ShoeResultMap">
+        <include refid="selectShoeWithAssociations"/>
+    </select>
+
+    <!-- 根据主键查询鞋子 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="ShoeResultMap">
+        <include refid="selectShoeWithAssociations"/>
+        WHERE s.shoe_id = #{shoeId}
+    </select>
+
+    <!-- 根据品牌ID查询鞋子 -->
+    <select id="selectByBrandId" parameterType="java.lang.Integer" resultMap="ShoeResultMap">
+        <include refid="selectShoeWithAssociations"/>
+        WHERE s.brand_id = #{brandId}
+    </select>
+
+    <!-- 根据类型ID查询鞋子 -->
+    <select id="selectByTypeId" parameterType="java.lang.Integer" resultMap="ShoeResultMap">
+        <include refid="selectShoeWithAssociations"/>
+        WHERE s.type_id = #{typeId}
+    </select>
+
+    <!-- 根据颜色ID查询鞋子 -->
+    <select id="selectByColorId" parameterType="java.lang.Integer" resultMap="ShoeResultMap">
+        <include refid="selectShoeWithAssociations"/>
+        WHERE s.color_id = #{colorId}
+    </select>
+
+    <!-- 插入鞋子 -->
+    <insert id="insert" parameterType="com.xys.pojo.Shoe" useGeneratedKeys="true" keyProperty="shoeId">
+        INSERT INTO shoe (type_id, brand_id, color_id, serial_number, name, price, discount_price,
+                          launch_date, origin, description, sales_volume, points, shoe_disabled)
+        VALUES (#{shoesType.typeId}, #{brand.brandId}, #{color.colorId}, #{serialNumber}, #{name},
+                #{price}, #{discountPrice}, #{launchDate}, #{origin}, #{description},
+                #{salesVolume}, #{points}, #{shoeDisabled})
+    </insert>
+
+    <!-- 根据主键删除鞋子 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE
+        FROM shoe
+        WHERE shoe_id = #{shoeId}
+    </delete>
+
+    <!-- 根据主键更新鞋子 -->
+    <update id="updateByPrimaryKey" parameterType="com.xys.pojo.Shoe">
+        UPDATE shoe
+        SET type_id        = #{shoesType.typeId},
+            brand_id       = #{brand.brandId},
+            color_id       = #{color.colorId},
+            serial_number  = #{serialNumber},
+            name           = #{name},
+            price          = #{price},
+            discount_price = #{discountPrice},
+            launch_date    = #{launchDate},
+            origin         = #{origin},
+            description    = #{description},
+            sales_volume   = #{salesVolume},
+            points         = #{points},
+            shoe_disabled  = #{shoeDisabled}
+        WHERE shoe_id = #{shoeId}
+    </update>
+
+    <!-- 修改禁用状态 -->
+    <update id="updateDisabled" parameterType="java.lang.Integer">
+        UPDATE shoe
+        SET shoe_disabled = NOT shoe_disabled
+        WHERE shoe_id = #{shoeId}
+    </update>
+
+</mapper>

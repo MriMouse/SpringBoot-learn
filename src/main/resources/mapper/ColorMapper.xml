@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xys.mapper.ColorMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="ColorResultMap" type="com.xys.pojo.Color">
+        <id column="color_id" property="colorId" jdbcType="INTEGER"/>
+        <result column="color_name" property="colorName" jdbcType="VARCHAR"/>
+        <result column="color_value" property="colorValue" jdbcType="VARCHAR"/>
+        <result column="color_disabled" property="colorDisabled" jdbcType="BOOLEAN"/>
+        <result column="color_remark" property="colorRemark" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 查询所有颜色 -->
+    <select id="selectAll" resultMap="ColorResultMap">
+        SELECT color_id, color_name, color_value, color_disabled, color_remark
+        FROM color
+        ORDER BY color_id
+    </select>
+
+    <!-- 根据主键查询颜色 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="ColorResultMap">
+        SELECT color_id, color_name, color_value, color_disabled, color_remark
+        FROM color
+        WHERE color_id = #{colorId}
+    </select>
+
+    <!-- 插入颜色 -->
+    <insert id="insert" parameterType="com.xys.pojo.Color" useGeneratedKeys="true" keyProperty="colorId">
+        INSERT INTO color (color_name, color_value, color_disabled, color_remark)
+        VALUES (#{colorName}, #{colorValue}, #{colorDisabled}, #{colorRemark})
+    </insert>
+
+    <!-- 根据主键删除颜色 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE
+        FROM color
+        WHERE color_id = #{colorId}
+    </delete>
+
+    <!-- 根据主键更新颜色 -->
+    <update id="updateByPrimaryKey" parameterType="com.xys.pojo.Color">
+        UPDATE color
+        SET color_name     = #{colorName},
+            color_value    = #{colorValue},
+            color_disabled = #{colorDisabled},
+            color_remark   = #{colorRemark}
+        WHERE color_id = #{colorId}
+    </update>
+
+    <!-- 动态更新颜色信息 -->
+    <update id="updateByPrimaryKeySelective" parameterType="com.xys.pojo.Color">
+        UPDATE color
+        <set>
+            <if test="colorName != null">
+                color_name = #{colorName},
+            </if>
+            <if test="colorValue != null">
+                color_value = #{colorValue},
+            </if>
+            <if test="colorDisabled != null">
+                color_disabled = #{colorDisabled},
+            </if>
+            <if test="colorRemark != null">
+                color_remark = #{colorRemark},
+            </if>
+        </set>
+        WHERE color_id = #{colorId}
+    </update>
+
+</mapper>
